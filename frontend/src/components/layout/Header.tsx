@@ -1,15 +1,27 @@
-
 import { Bell, ShieldCheck } from "lucide-react";
+import { useLocation } from "react-router-dom";
+
+const pageTitles: Record<string, string> = {
+  "/": "Dashboard",
+  "/scan": "New Website Scan",
+  "/scan/results": "Scan Results",
+};
 
 export default function Header() {
+  const location = useLocation();
+
+  const title = pageTitles[location.pathname] || "Privora";
+
   return (
-    <header className="flex items-center justify-between border-b border-slate-800 px-8 py-5">
+    <header className="flex items-center justify-between border-b border-slate-800 px-6 lg:px-8 py-5">
+
       <div>
         <h2 className="text-2xl font-semibold text-white">
-          Dashboard
+          {title}
         </h2>
+
         <p className="text-sm text-slate-400 mt-1">
-          Monitor your website privacy assessments
+          Privacy Compliance Assessment Platform
         </p>
       </div>
 
@@ -20,11 +32,13 @@ export default function Header() {
           <div className="bg-slate-800 p-2 rounded-full">
             <ShieldCheck size={18} className="text-blue-400" />
           </div>
-          <span className="text-sm text-slate-300">
+
+          <span className="text-sm text-slate-300 hidden sm:block">
             Demo User
           </span>
         </div>
       </div>
+
     </header>
   );
 }
