@@ -1,36 +1,34 @@
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ScanSearch,
   Globe,
   ShieldCheck,
-  CheckCircle,
   LoaderCircle,
 } from "lucide-react";
+import { scanWebsite } from "../services/scanApi";
+import {
+  clearStoredScanResponse,
+  saveScanResponse,
+} from "../services/scanResultStorage";
+import type { Regulation, ScanRequest } from "../types/scan";
 
-const scanSteps = [
-  "Connecting to website",
-  "Analyzing cookies and trackers",
-  "Checking consent mechanisms",
-  "Analyzing privacy policy",
-  "Evaluating compliance rules",
-];
+const regulationOptions: Regulation[] = ["GDPR", "CCPA", "DPDP"];
 
 export default function NewScan() {
   const [url, setUrl] = useState("");
-  const [regulations, setRegulations] = useState<string[]>([
+  const [regulations, setRegulations] = useState<Regulation[]>([
     "GDPR",
     "CCPA",
     "DPDP",
   ]);
 
   const [scanning, setScanning] = useState(false);
-  const [completed, setCompleted] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [error, setError] = useState("");
+  const scanInProgress = useRef(false);
   const navigate = useNavigate();
 
-  function toggleRegulation(regulation: string) {
+  function toggleRegulation(regulation: Regulation) {
     setRegulations((previous) =>
       previous.includes(regulation)
         ? previous.filter((item) => item !== regulation)
@@ -38,8 +36,11 @@ export default function NewScan() {
     );
   }
 
-  function startScan() {
+  async function startScan() {
+    if (scanInProgress.current) return;
+
     setError("");
+    let normalizedWebsite = "";
 
     try {
       const website = new URL(url);
@@ -47,6 +48,7 @@ export default function NewScan() {
       if (!["http:", "https:"].includes(website.protocol)) {
         throw new Error("Invalid protocol");
       }
+      normalizedWebsite = website.toString();
     } catch {
       setError("Please enter a valid website URL, including https://");
       return;
@@ -57,27 +59,30 @@ export default function NewScan() {
       return;
     }
 
-    setCompleted(false);
-    setProgress(0);
+    const request: ScanRequest = {
+      website_url: normalizedWebsite,
+      regulations,
+    };
+
+    clearStoredScanResponse();
+    scanInProgress.current = true;
     setScanning(true);
-  }
 
-  useEffect(() => {
-    if (!scanning) return;
-
-    const interval = window.setInterval(() => {
-      setProgress((previous) => Math.min(previous + 1, scanSteps.length));
-    }, 1200);
-
-    return () => window.clearInterval(interval);
-  }, [scanning]);
-
-  useEffect(() => {
-    if (scanning && progress === scanSteps.length) {
+    try {
+      const result = await scanWebsite(request);
+      saveScanResponse(result);
+      navigate("/scan/results", { state: result });
+    } catch (scanError) {
+      setError(
+        scanError instanceof Error
+          ? scanError.message
+          : "The website scan could not be completed. Please try again."
+      );
+    } finally {
+      scanInProgress.current = false;
       setScanning(false);
-      setCompleted(true);
     }
-  }, [progress, scanning]);
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl mx-auto space-y-8">
@@ -88,7 +93,7 @@ export default function NewScan() {
           New Website Scan
         </h2>
         <p className="text-slate-400 mt-2">
-          Assess your website against privacy regulations.
+          Collect browser observations only. This scan does not evaluate legal compliance.
         </p>
       </div>
 
@@ -133,7 +138,7 @@ export default function NewScan() {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {["GDPR", "CCPA", "DPDP"].map((regulation) => (
+            {regulationOptions.map((regulation) => (
               <label
                 key={regulation}
                 className="flex items-center gap-3 bg-slate-950 border border-slate-700 rounded-lg p-4 cursor-pointer"
@@ -163,7 +168,8 @@ export default function NewScan() {
 
         {/* Start Button */}
         <button
-          onClick={startScan}
+          type="button"
+          onClick={() => void startScan()}
           disabled={scanning}
           className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-6 py-3 rounded-lg font-medium transition-colors"
         >
@@ -181,71 +187,19 @@ export default function NewScan() {
         </button>
       </div>
 
-      {/* Scan Progress */}
-      {(scanning || completed) && (
+      {/* Live Scan Status */}
+      {scanning && (
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
           <h3 className="text-lg font-semibold text-white mb-5">
-            Scan Progress
+            Scan in Progress
           </h3>
-
-          <div className="w-full bg-slate-800 h-2 rounded-full mb-6">
-            <div
-              className="bg-blue-500 h-2 rounded-full transition-all duration-500"
-              style={{
-                width: `${(progress / scanSteps.length) * 100}%`,
-              }}
-            />
+          <div role="status" aria-live="polite" className="flex items-center gap-3">
+            <LoaderCircle size={20} className="animate-spin text-blue-400" />
+            <p className="text-sm text-slate-300">
+              Connecting to website, launching browser scan, and collecting
+              website observations...
+            </p>
           </div>
-
-          <div className="space-y-4">
-            {scanSteps.map((step, index) => (
-              <div key={step} className="flex items-center gap-3">
-                {progress > index ? (
-                  <CheckCircle size={19} className="text-green-400" />
-                ) : (
-                  <div className="w-5 h-5 rounded-full border border-slate-600" />
-                )}
-
-                <span
-                  className={
-                    progress > index
-                      ? "text-slate-200"
-                      : "text-slate-500"
-                  }
-                >
-                  {step}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {completed && (
-            <div className="mt-6 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-
-                <p role="status" className="text-green-400 font-medium">
-                Demo scan completed successfully!
-                </p>
-
-                <p className="text-sm text-slate-400 mt-1">
-                No live website assessment was performed.
-                </p>
-
-                <button
-                  onClick={() =>
-                    navigate("/scan/results", {
-                      state: {
-                        website: url,
-                        regulations: regulations,
-                      },
-                    })
-                  }
-                  className="mt-4 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-sm font-medium"
-                >
-                  View Demo Results
-                </button>
-
-            </div>
-            )}
         </div>
       )}
 
