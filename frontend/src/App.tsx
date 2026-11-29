@@ -1,37 +1,29 @@
-import { Routes, Route } from "react-router-dom";
-
-import Sidebar from "./components/layout/Sidebar";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { GuestRoute, ProtectedRoute } from "./components/auth/ProtectedRoute";
 import Header from "./components/layout/Header";
-
+import Sidebar from "./components/layout/Sidebar";
 import Dashboard from "./pages/Dashboard";
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
 import NewScan from "./pages/NewScan";
+import Register from "./pages/Register";
 import ScanResults from "./pages/ScanResults";
 
-function App() {
-  return (
-    <div className="min-h-screen bg-slate-950 text-white lg:flex">
-
-      {/* Sidebar */}
-      <div className="hidden lg:block">
-        <Sidebar />
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 min-w-0">
-
-        <Header />
-
-        <main>
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/scan" element={<NewScan />} />
-            <Route path="/scan/results" element={<ScanResults />} />
-          </Routes>
-        </main>
-
-      </div>
-    </div>
-  );
+function ProtectedShell() {
+  return <div className="min-h-screen bg-slate-950 text-white lg:flex"><div className="hidden lg:block"><Sidebar /></div><div className="min-w-0 flex-1"><Header /><main><Outlet /></main></div></div>;
 }
 
-export default App;
+export default function App() {
+  return <AuthProvider><Routes>
+    <Route path="/" element={<Landing />} />
+    <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
+    <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
+    <Route element={<ProtectedRoute />}><Route element={<ProtectedShell />}>
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/scan" element={<NewScan />} />
+      <Route path="/scan/results" element={<ScanResults />} />
+    </Route></Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes></AuthProvider>;
+}

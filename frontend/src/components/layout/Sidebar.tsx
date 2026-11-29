@@ -5,12 +5,14 @@ import {
   History,
   FileText,
   Settings,
+  LogOut,
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/authState";
 
 const navigation = [
-  { name: "Dashboard", icon: LayoutDashboard, path: "/" },
+  { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { name: "New Scan", icon: ScanSearch, path: "/scan" },
 ];
 
@@ -21,6 +23,12 @@ const upcoming = [
 ];
 
 export default function Sidebar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
   return (
     <aside className="w-64 min-h-screen bg-slate-950 border-r border-slate-800 p-5">
 
@@ -53,7 +61,7 @@ export default function Sidebar() {
             <NavLink
               key={item.name}
               to={item.path}
-              end={item.path === "/"}
+              end
               className={({ isActive }) =>
                 `flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors ${
                   isActive
@@ -87,6 +95,8 @@ export default function Sidebar() {
       </nav>
 
       <div className="mt-12 border-t border-slate-800 pt-5">
+        <p className="mb-3 truncate text-xs text-slate-400">{user?.full_name}</p>
+        <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white"><LogOut size={18} />Sign out</button>
         <p className="text-xs text-slate-500">
           Privora • Prototype
         </p>
