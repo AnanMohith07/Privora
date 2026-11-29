@@ -3,16 +3,20 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.scans import router as scans_router
+from app.api.auth import router as auth_router
 
 app = FastAPI(
     title="Privora API",
     description="AI-Driven GDPR & CCPA Compliance Assessment Platform",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -23,7 +27,7 @@ app.add_middleware(
 def home():
     return {
         "message": "Welcome to Privora API",
-        "status": "running"
+        "status": "running",
     }
 
 
@@ -31,8 +35,9 @@ def home():
 def health():
     return {
         "status": "healthy",
-        "application": "Privora"
+        "application": "Privora",
     }
 
 
+app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(scans_router, prefix="/api", tags=["Website Scanning"])

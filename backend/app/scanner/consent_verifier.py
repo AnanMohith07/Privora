@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from playwright.async_api import async_playwright
 
 from app.scanner.consent_analyzer import analyze_consent
+from app.scanner.consent_observation import CONSENT_OBSERVATION_SCRIPT
 from app.scanner.url_safety import guard_browser_request
 
 NAVIGATION_TIMEOUT_MS = 12_000
@@ -35,7 +36,7 @@ async def _experiment(browser: object, url: str, action: str | None) -> dict[str
         page = await context.new_page()
         await page.goto(url, wait_until="domcontentloaded", timeout=NAVIGATION_TIMEOUT_MS)
         await page.wait_for_timeout(OBSERVATION_WINDOW_MS)
-        observations = await page.evaluate(__import__("app.scanner.browser", fromlist=["CONSENT_OBSERVATION_SCRIPT"]).CONSENT_OBSERVATION_SCRIPT)
+        observations = await page.evaluate(CONSENT_OBSERVATION_SCRIPT)
         detected = analyze_consent(observations)
         choice_result = "baseline" if action is None else "controls_unavailable"
         clicked_label = None

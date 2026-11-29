@@ -40,7 +40,7 @@ export default function NewScan() {
     if (scanInProgress.current) return;
 
     setError("");
-    let normalizedWebsite = "";
+    let normalizedWebsite: string;
 
     try {
       const website = new URL(url);
