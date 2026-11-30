@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import AnyHttpUrl, BaseModel, ConfigDict, Field, field_validator
@@ -160,3 +161,18 @@ class ScanResponse(BaseModel):
     compliance_assessment: dict[str, object] = Field(default_factory=dict)
     network_request_count: int
     status: Literal["completed"]
+
+
+class ScanHistoryItem(BaseModel):
+    id: str
+    website_url: str
+    status: str
+    compliance_score: float | None
+    risk_level: str
+    created_at: datetime
+    completed_at: datetime | None
+    has_result: bool
+
+
+class ScanDetailResponse(ScanHistoryItem):
+    result_data: dict[str, object] | None

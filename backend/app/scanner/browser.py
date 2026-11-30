@@ -1,3 +1,4 @@
+import asyncio
 from urllib.parse import urlparse
 
 from playwright.async_api import async_playwright

@@ -6,6 +6,7 @@ export interface AuthContextValue {
   loading: boolean;
   login: (request: LoginRequest) => Promise<void>;
   register: (request: RegisterRequest) => Promise<void>;
+  updateProfile: (request: { full_name: string; email: string }) => Promise<void>;
   logout: () => Promise<void>;
 }
 

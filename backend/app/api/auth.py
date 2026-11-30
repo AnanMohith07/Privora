@@ -15,6 +15,8 @@ from app.schemas.auth import (
     LoginRequest,
     RegisterRequest,
     UserResponse,
+    ProfileUpdateRequest,
+    PasswordChangeRequest,
 )
 from app.core.security import (
     SECRET_KEY,
@@ -110,6 +112,42 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_me(
+    data: ProfileUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    duplicate = db.query(User).filter(
+        func.lower(User.email) == data.email,
+        User.id != current_user.id,
+    ).first()
+    if duplicate:
+        raise HTTPException(status_code=409, detail="Email is already registered")
+    current_user.full_name = data.full_name.strip()
+    current_user.email = data.email
+    try:
+        db.commit()
+        db.refresh(current_user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email is already registered")
+    return current_user
+
+
+@router.post("/password")
+def change_password(
+    data: PasswordChangeRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not verify_password(data.current_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    current_user.password_hash = hash_password(data.new_password)
+    db.commit()
+    return {"message": "Password updated successfully"}
 
 
 @router.post("/logout")

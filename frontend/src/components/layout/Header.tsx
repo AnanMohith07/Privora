@@ -1,14 +1,19 @@
 import { Bell, ShieldCheck } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { useAuth } from "../../context/authState";
 
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
   "/scan": "New Website Scan",
   "/scan/results": "Scan Results",
+  "/history": "Scan History",
+  "/reports": "Reports",
+  "/settings": "Settings",
 };
 
 export default function Header() {
   const location = useLocation();
+  const { user } = useAuth();
 
   const title = pageTitles[location.pathname] || "Privora";
 
@@ -34,7 +39,7 @@ export default function Header() {
           </div>
 
           <span className="text-sm text-slate-300 hidden sm:block">
-            Demo User
+            {user?.full_name || user?.email || ""}
           </span>
         </div>
       </div>

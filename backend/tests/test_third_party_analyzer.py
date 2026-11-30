@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from app.api.scans import ScanRequest, ScanResponse, create_scan
+from scan_test_utils import scan_dependencies
 from app.scanner.third_party_analyzer import (
     analyze_domain,
     analyze_third_party_domains,
@@ -108,9 +109,10 @@ class ThirdPartyApiIntegrationTests(unittest.IsolatedAsyncioTestCase):
             website_url="https://example.com",
             regulations=["GDPR"],
         )
+        db, user = scan_dependencies()
         with patch("app.services.scan_service.verify_consent_behavior", new_callable=AsyncMock, return_value={"status": "partial", "experiments": {"baseline": {"status": "failed", "choice": "none", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}, "accepted": {"status": "failed", "choice": "accept", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}, "rejected": {"status": "failed", "choice": "reject", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}}, "findings": [], "limitations": []}), patch("app.services.scan_service.scan_website", new_callable=AsyncMock) as scanner:
             scanner.return_value = scanner_result
-            result = await create_scan(request)
+            result = await create_scan(request, db, user)
 
         scanner.assert_awaited_once_with("https://example.com/")
         response = ScanResponse.model_validate(result).model_dump(by_alias=True)
@@ -142,9 +144,10 @@ class ThirdPartyApiIntegrationTests(unittest.IsolatedAsyncioTestCase):
             website_url="https://example.com",
             regulations=["GDPR"],
         )
+        db, user = scan_dependencies()
         with patch("app.services.scan_service.verify_consent_behavior", new_callable=AsyncMock, return_value={"status": "partial", "experiments": {"baseline": {"status": "failed", "choice": "none", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}, "accepted": {"status": "failed", "choice": "accept", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}, "rejected": {"status": "failed", "choice": "reject", "choice_result": "inconclusive", "control_label": None, "cookies": [], "third_party_domains": []}}, "findings": [], "limitations": []}), patch("app.services.scan_service.scan_website", new_callable=AsyncMock) as scanner:
             scanner.return_value = scanner_result
-            result = await create_scan(request)
+            result = await create_scan(request, db, user)
 
         self.assertEqual(result["third_party_domain_analysis"], [])
 

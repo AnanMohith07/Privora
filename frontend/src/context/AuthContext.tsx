@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { clearToken, getToken, setToken } from "../services/apiClient";
-import { getCurrentUser, loginUser, logoutUser, registerUser } from "../services/authApi";
+import { getCurrentUser, loginUser, logoutUser, registerUser, updateCurrentUser } from "../services/authApi";
 import type { AuthUser, LoginRequest, RegisterRequest } from "../types/auth";
 import { AuthContext } from "./authState";
 
@@ -28,9 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(response.access_token);
     setUser(response.user);
   }, []);
+  const updateProfile = useCallback(async (request: { full_name: string; email: string }) => {
+    const updatedUser = await updateCurrentUser(request);
+    setUser(updatedUser);
+  }, []);
   const logout = useCallback(async () => {
     try { if (getToken()) await logoutUser(); } catch { /* Local session must clear even if logout cannot reach the backend. */ } finally { expire(); }
   }, [expire]);
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(() => ({ user, loading, login, register, updateProfile, logout }), [user, loading, login, register, updateProfile, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

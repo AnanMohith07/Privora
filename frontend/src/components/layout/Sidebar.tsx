@@ -14,12 +14,9 @@ import { useAuth } from "../../context/authState";
 const navigation = [
   { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { name: "New Scan", icon: ScanSearch, path: "/scan" },
-];
-
-const upcoming = [
-  { name: "Scan History", icon: History },
-  { name: "Reports", icon: FileText },
-  { name: "Settings", icon: Settings },
+  { name: "Scan History", icon: History, path: "/history" },
+  { name: "Reports", icon: FileText, path: "/reports" },
+  { name: "Settings", icon: Settings, path: "/settings" },
 ];
 
 export default function Sidebar() {
@@ -54,7 +51,7 @@ export default function Sidebar() {
       {/* Navigation */}
       <nav className="space-y-2" aria-label="Main navigation">
 
-        {navigation.map((item) => {
+        {navigation.slice(0, 2).map((item) => {
           const Icon = item.icon;
 
           return (
@@ -76,19 +73,18 @@ export default function Sidebar() {
           );
         })}
 
-        {/* Upcoming Modules */}
-        {upcoming.map((item) => {
+        {navigation.slice(2).map((item) => {
           const Icon = item.icon;
 
           return (
-            <div
+            <NavLink
               key={item.name}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-slate-600 cursor-not-allowed"
-              title="Coming soon"
+              to={item.path}
+              className={({ isActive }) => `flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition-colors ${isActive ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"}`}
             >
               <Icon size={19} />
               <span>{item.name}</span>
-            </div>
+            </NavLink>
           );
         })}
 
