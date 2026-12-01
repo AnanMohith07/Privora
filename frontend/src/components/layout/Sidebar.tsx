@@ -94,7 +94,7 @@ export default function Sidebar() {
         <p className="mb-3 truncate text-xs text-slate-400">{user?.full_name}</p>
         <button type="button" onClick={() => void handleLogout()} className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-slate-400 hover:bg-slate-800 hover:text-white"><LogOut size={18} />Sign out</button>
         <p className="text-xs text-slate-500">
-          Privora • Prototype
+          Privora &copy; {new Date().getFullYear()}
         </p>
       </div>
 
