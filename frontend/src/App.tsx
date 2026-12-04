@@ -12,6 +12,7 @@ import ScanResults from "./pages/ScanResults";
 import ScanHistory from "./pages/ScanHistory";
 import Reports from "./pages/Reports";
 import SettingsPage from "./pages/Settings";
+import RegulatoryAssistant from "./pages/RegulatoryAssistant";
 
 function ProtectedShell() {
   return <div className="min-h-screen bg-slate-950 text-white lg:flex"><div className="hidden lg:block"><Sidebar /></div><div className="min-w-0 flex-1"><Header /><main><Outlet /></main></div></div>;
@@ -29,6 +30,7 @@ export default function App() {
       <Route path="/scan/results/:scanId" element={<ScanResults />} />
       <Route path="/history" element={<ScanHistory />} />
       <Route path="/reports" element={<Reports />} />
+      <Route path="/regulatory-assistant" element={<RegulatoryAssistant />} />
       <Route path="/settings" element={<SettingsPage />} />
     </Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />

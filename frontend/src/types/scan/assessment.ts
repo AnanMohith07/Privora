@@ -18,6 +18,7 @@ export interface ComplianceAssessment {
   assessment_scope: string;
   framework_summaries: Record<string, Record<string, number>>;
   scores: Record<string, { score: number | null; assessed_requirements: number; excluded_inconclusive?: number; excluded_unknown_applicability?: number; calculation: string }>;
+  scoring_assessment?: { overall?: { risk_level?: string; compliance_score?: number | null }; frameworks?: Record<string, { risk_level?: string; compliance_score?: number | null }> };
   risk_distribution: Record<"critical" | "high" | "medium" | "low", number>;
   scoring_method: string;
   recommendations: ComplianceRecommendation[];

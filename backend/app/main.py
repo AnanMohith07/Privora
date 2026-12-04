@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.scans import router as scans_router
 from app.api.auth import router as auth_router
+from app.api.regulatory_assistant import router as regulatory_assistant_router
 
 app = FastAPI(
     title="Privora API",
@@ -41,3 +42,4 @@ def health():
 
 app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(scans_router, prefix="/api", tags=["Website Scanning"])
+app.include_router(regulatory_assistant_router, prefix="/api/regulatory", tags=["Regulatory Assistant"])

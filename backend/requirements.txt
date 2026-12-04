@@ -4,6 +4,11 @@ playwright
 pydantic-settings
 python-dotenv
 sqlalchemy
+alembic
 psycopg[binary]
 PyJWT
 pwdlib[argon2]
+google-genai
+pgvector
+pypdf
+python-multipart
