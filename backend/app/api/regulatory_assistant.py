@@ -11,11 +11,10 @@ from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
 from app.database import get_db
-from app.models.regulatory_chunk import RegulatoryChunk
 from app.models.user import User
 from app.schemas.regulatory_assistant import AskRequest, AskResponse, Framework, IngestResponse
 from app.services.regulatory.answer_service import answer_question
-from app.services.regulatory.document_processor import ingest_pdf
+from app.services.regulatory.document_processor import find_existing_version, ingest_pdf, prepare_pdf
 from app.services.regulatory.embedding_service import embed_texts
 
 router = APIRouter()
@@ -46,31 +45,49 @@ def ingest_document(
     try:
         with os.fdopen(descriptor, "wb") as temp_file:
             temp_file.write(content)
+        prepared = prepare_pdf(Path(temp_name))
+        document_key = (
+            f"uploaded-{framework.lower()}-"
+            f"{hashlib.sha256(source_url.encode('utf-8')).hexdigest()[:20]}"
+        )
+        # Preserve the checksum fast path without holding this read transaction through
+        # embedding generation. ingest_pdf repeats the check to cover concurrent uploads.
+        db.rollback()
+        existing = find_existing_version(db, document_key, prepared.checksum)
+        if existing is not None:
+            response = IngestResponse(
+                message="This document version is already indexed.",
+                framework=framework,
+                document_version_id=str(existing.id),
+                version_label=existing.version_label,
+                chunks_created=0,
+                duplicate=True,
+            )
+            db.rollback()
+            return response
+        db.rollback()
+        texts = [chunk.normalized_text or chunk.text for chunk in prepared.parsed.chunks]
+        # No database transaction is open while waiting on Gemini.
+        vectors = []
+        for start in range(0, len(texts), 32):
+            vectors.extend(embed_texts(texts[start:start + 32], task_type="RETRIEVAL_DOCUMENT"))
         version, created = ingest_pdf(
             db, Path(temp_name), framework, title=title,
             source_url=source_url, source_identity=source_url,
-            document_key=(
-                f"uploaded-{framework.lower()}-"
-                f"{hashlib.sha256(source_url.encode('utf-8')).hexdigest()[:20]}"
-            ),
+            document_key=document_key,
             version_label=version_label,
+            prepared=prepared,
+            embeddings=vectors,
         )
-        if created:
-            chunks = db.query(RegulatoryChunk).filter_by(document_version_id=version.id).all()
-            texts = [chunk.normalized_text or chunk.original_text for chunk in chunks]
-            vectors = []
-            for start in range(0, len(texts), 32):
-                vectors.extend(embed_texts(texts[start:start + 32], task_type="RETRIEVAL_DOCUMENT"))
-            for chunk, vector in zip(chunks, vectors, strict=True):
-                chunk.embedding = vector
-            db.commit()
-        count = db.query(RegulatoryChunk).filter_by(document_version_id=version.id).count()
-        return IngestResponse(
+        response = IngestResponse(
             message="Document ingested." if created else "This document version is already indexed.",
             framework=framework, document_version_id=str(version.id),
-            version_label=version.version_label, chunks_created=count if created else 0,
+            version_label=version.version_label,
+            chunks_created=len(prepared.parsed.chunks) if created else 0,
             duplicate=not created,
         )
+        db.commit()
+        return response
     except HTTPException:
         db.rollback()
         raise

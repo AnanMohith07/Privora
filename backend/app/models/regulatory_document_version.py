@@ -50,3 +50,6 @@ class RegulatoryDocumentVersion(Base):
     chunks: Mapped[list["RegulatoryChunk"]] = relationship(
         back_populates="document_version", cascade="all, delete-orphan", passive_deletes=True,
     )
+    provisions: Mapped[list["RegulatoryProvision"]] = relationship(
+        back_populates="document_version", cascade="all, delete-orphan", passive_deletes=True,
+    )

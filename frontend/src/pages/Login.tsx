@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthField, AuthLayout, authInputClass } from "../components/auth/AuthLayout";
 import { useAuth } from "../context/authState";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,15 +18,14 @@ export default function Login() {
     if (!email.trim() || !password) { setError("Enter your email and password."); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Enter a valid email address."); return; }
     setLoading(true);
-    try { await login({ email: email.trim(), password }); navigate("/dashboard", { replace: true }); }
+    try { await login({ email: email.trim(), password }); const from = (location.state as { from?: { pathname?: string; search?: string; hash?: string } } | null)?.from; const destination = from?.pathname?.startsWith("/") && !from.pathname.startsWith("//") ? `${from.pathname}${from.search ?? ""}${from.hash ?? ""}` : "/dashboard"; navigate(destination, { replace: true }); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Sign in failed. Check your credentials and try again."); }
     finally { setLoading(false); }
   }
-  return <AuthLayout title="Welcome back" subtitle="Sign in to continue to your privacy dashboard."><form onSubmit={submit} className="space-y-4">
+  return <AuthLayout mode="login" title="Welcome back" subtitle="Sign in to review saved assessments and continue your work."><form onSubmit={submit} className="auth-form">
     <AuthField label="Email"><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={authInputClass} /></AuthField>
-    <AuthField label="Password"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={authInputClass} /></AuthField>
-    <label className="flex items-center gap-2 text-sm text-slate-400"><input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />Show password</label>
-    {error && <p role="alert" className="rounded-lg border border-red-900 bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
-    <button disabled={loading} className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold disabled:opacity-60">{loading ? "Signing in…" : "Sign in"}</button>
-  </form><p className="mt-6 text-center text-sm text-slate-400">New to Privora? <Link to="/register" className="text-blue-300 hover:text-blue-200">Create an account</Link></p></AuthLayout>;
+    <AuthField label="Password"><span className="auth-password-wrap"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={authInputClass} /><button type="button" className="auth-visibility" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></AuthField>
+    {error && <p role="alert" className="auth-error">{error}</p>}
+    <button disabled={loading} className="auth-submit">{loading ? "Signing in…" : "Sign in"}</button>
+  </form></AuthLayout>;
 }

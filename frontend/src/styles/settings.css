@@ -1,0 +1,35 @@
+.settings-page { color: var(--text-primary); }
+.settings-intro { border-bottom: 1px solid var(--border); padding-bottom: 1.7rem; }
+.settings-eyebrow { margin: 0; color: var(--text-secondary); font: 600 0.63rem/1.4 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; }
+.settings-title { margin: 0.65rem 0 0; font: 500 clamp(2rem, 3vw, 2.65rem)/1.12 var(--font-serif); letter-spacing: -0.035em; }
+.settings-description { margin: 0.65rem 0 0; color: var(--text-secondary); font-size: 0.83rem; }
+.settings-layout { display: grid; gap: 2rem; margin-top: 1.5rem; }
+.settings-main { min-width: 0; }
+.settings-section { display: grid; gap: 1.2rem; border-bottom: 1px solid var(--border); padding: 1.25rem 0 1.5rem; }
+.settings-section-heading h3, .settings-account h3, .settings-signout h3 { margin: 0.35rem 0 0; font: 500 1.25rem/1.25 var(--font-serif); }
+.settings-section-heading > p:last-child, .settings-signout > div > p:last-child { margin: 0.4rem 0 0; color: var(--text-secondary); font-size: 0.72rem; line-height: 1.6; }
+.settings-form { display: grid; gap: 0.9rem; min-width: 0; }
+.settings-form > label { display: grid; gap: 0.35rem; color: var(--text-secondary); font-size: 0.67rem; }
+.settings-input { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); padding: 0.65rem 0.7rem; color: var(--text-primary); font: 0.78rem var(--font-sans); outline: none; }
+.settings-input:focus { border-color: var(--accent-warm); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-warm) 14%, transparent); }
+.settings-password-control { display: flex; min-width: 0; align-items: stretch; }
+.settings-password-control .settings-input { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.settings-password-control button { display: grid; width: 2.65rem; flex: none; place-items: center; border: 1px solid var(--border); border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--surface); color: var(--text-secondary); cursor: pointer; }
+.settings-password-control button:focus-visible, .settings-primary:focus-visible, .settings-signout button:focus-visible { outline: 2px solid var(--accent-warm); outline-offset: 2px; }
+.settings-form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-top: 0.15rem; }
+.settings-primary { border: 1px solid var(--accent-warm); border-radius: var(--radius-sm); background: var(--accent-warm); padding: 0.58rem 0.85rem; color: white; cursor: pointer; font: 600 0.7rem var(--font-sans); }
+.settings-primary:disabled { opacity: 0.58; cursor: wait; }
+.settings-success, .settings-error { margin: 0; font-size: 0.68rem; line-height: 1.5; }
+.settings-success { color: var(--success); }
+.settings-error { color: var(--risk-high); }
+.settings-aside { display: grid; align-content: start; gap: 1.25rem; }
+.settings-account { border-top: 1px solid var(--border-strong); padding-top: 0.8rem; }
+.settings-account dl { margin: 0.7rem 0 0; }
+.settings-account dl > div { border-bottom: 1px solid var(--border); padding: 0.55rem 0; }
+.settings-account dt { color: var(--text-muted); font-size: 0.59rem; text-transform: uppercase; }
+.settings-account dd { overflow-wrap: anywhere; margin: 0.2rem 0 0; color: var(--text-primary); font: 0.67rem/1.5 var(--font-mono); }
+.settings-signout { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+.settings-signout > div { min-width: 0; }
+.settings-signout h3 { font-size: 1.05rem; }
+.settings-signout button { border: 1px solid color-mix(in srgb, var(--risk-high) 45%, var(--border)); border-radius: var(--radius-sm); background: transparent; padding: 0.48rem 0.7rem; color: var(--risk-high); cursor: pointer; font: 600 0.67rem var(--font-sans); }
+@media (min-width: 850px) { .settings-layout { grid-template-columns: minmax(0, 1.7fr) minmax(13rem, 0.8fr); gap: 3rem; } .settings-section { grid-template-columns: minmax(11rem, 0.75fr) minmax(0, 1.25fr); gap: 1.5rem; } }

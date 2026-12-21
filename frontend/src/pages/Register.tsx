@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authState";
 import { ApiError } from "../services/apiClient";
 import { AuthField, AuthLayout, authInputClass } from "../components/auth/AuthLayout";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function Register() {
   const { register } = useAuth();
@@ -25,13 +26,12 @@ export default function Register() {
     catch (cause) { setError(cause instanceof ApiError ? `${cause.status === 409 ? "An account with this email already exists. " : ""}${cause.message}` : cause instanceof Error ? cause.message : "Registration failed. Try again."); }
     finally { setLoading(false); }
   }
-  return <AuthLayout title="Create your account" subtitle="Register to start assessing website privacy."><form onSubmit={submit} className="space-y-4">
+  return <AuthLayout mode="register" title="Create your account" subtitle="Set up access to your website privacy assessment workspace."><form onSubmit={submit} className="auth-form">
     <AuthField label="Full name"><input autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} className={authInputClass} /></AuthField>
     <AuthField label="Email"><input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={authInputClass} /></AuthField>
-    <AuthField label="Password"><input type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={authInputClass} /></AuthField>
-    <AuthField label="Confirm password"><input type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} className={authInputClass} /></AuthField>
-    <label className="flex items-center gap-2 text-sm text-slate-400"><input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />Show passwords</label>
-    {error && <p role="alert" className="rounded-lg border border-red-900 bg-red-950/50 p-3 text-sm text-red-300">{error}</p>}
-    <button disabled={loading} className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold disabled:opacity-60">{loading ? "Creating account…" : "Create account"}</button>
-  </form><p className="mt-6 text-center text-sm text-slate-400">Already registered? <Link to="/login" className="text-blue-300 hover:text-blue-200">Sign in</Link></p></AuthLayout>;
+    <AuthField label="Password"><span className="auth-password-wrap"><input type={showPassword ? "text" : "password"} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={authInputClass} /><button type="button" className="auth-visibility" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></AuthField>
+    <AuthField label="Confirm password"><span className="auth-password-wrap"><input type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirmation} onChange={(e) => setConfirmation(e.target.value)} className={authInputClass} /><button type="button" className="auth-visibility" aria-label={showPassword ? "Hide confirmation" : "Show confirmation"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></AuthField>
+    {error && <p role="alert" className="auth-error">{error}</p>}
+    <button disabled={loading} className="auth-submit">{loading ? "Creating account…" : "Create account"}</button>
+  </form></AuthLayout>;
 }

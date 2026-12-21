@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light;
+
+  --background: #f7f5f0;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text-primary: #252824;
+  --text-secondary: #716f69;
+  --text-muted: #918f88;
+  --border: #e9e3d9;
+  --border-strong: #d3ccc0;
+  --accent: #66745d;
+  --accent-hover: #55624d;
+  --accent-subtle: #edf0ea;
+  --accent-warm: #b85c38;
+  --accent-warm-hover: #98482d;
+  --risk-high: #a85f50;
+  --risk-high-subtle: #f5eae7;
+  --warning: #d9a441;
+  --warning-ink: #795a1e;
+  --warning-subtle: #f6f0e2;
+  --success: #66745d;
+  --success-subtle: #edf0ea;
+  --focus-ring: #66745d;
+  --overlay-scrim: rgb(38 37 34 / 28%);
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.55;
+  --line-height-relaxed: 1.7;
+
+  --border-width: 1px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+}
+
+@theme {
+  --color-canvas: var(--background);
+  --color-surface: var(--surface);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-line: var(--border);
+  --color-brand: var(--accent);
+  --color-brand-warm: var(--accent-warm);
+  --color-risk: var(--risk-high);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+  --font-metadata: var(--font-mono);
+}

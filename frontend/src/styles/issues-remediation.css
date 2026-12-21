@@ -1,0 +1,54 @@
+.issues-page { color: var(--text-primary); }
+.issues-intro { border-bottom: 1px solid var(--border); padding-bottom: 1.8rem; }
+.issues-eyebrow { margin: 0; color: var(--text-secondary); font: 600 0.64rem/1.4 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; }
+.issues-title { margin: 0.7rem 0 0; font: 500 clamp(2rem, 3.2vw, 2.8rem)/1.12 var(--font-serif); letter-spacing: -0.035em; }
+.issues-description { max-width: 52rem; margin: 0.75rem 0 0; color: var(--text-secondary); font-size: 0.86rem; line-height: 1.7; }
+.issues-error { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; border: 1px solid color-mix(in srgb, var(--risk-high) 35%, var(--border)); padding: 0.75rem; color: var(--risk-high); font-size: 0.78rem; }
+.issues-error button { border: 1px solid currentColor; background: transparent; padding: 0.3rem 0.6rem; color: inherit; cursor: pointer; }
+.issues-state { border-top: 1px solid var(--border); margin-top: 1rem; padding: 0.8rem 0; color: var(--text-secondary); font-size: 0.78rem; }
+.issues-empty { margin-top: 1.4rem; border-block: 1px solid var(--border); padding: 1.3rem 0; }
+.issues-empty h3 { margin: 0; font: 500 1.3rem var(--font-serif); }
+.issues-empty p { color: var(--text-secondary); font-size: 0.76rem; }
+.issues-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; border-block: 1px solid var(--border); }
+.issues-summary > div { min-width: 0; padding: 0.8rem 0.55rem 0.8rem 0; }
+.issues-summary > div + div { border-left: 1px solid var(--border); padding-left: 0.6rem; }
+.issues-summary span, .issues-summary small { display: block; color: var(--text-secondary); font-size: 0.6rem; }
+.issues-summary strong { display: block; margin: 0.25rem 0; font: 400 1.45rem var(--font-mono); }
+.issues-summary strong[data-tone="risk"] { color: var(--risk-high); }
+.issues-summary small { font-size: 0.58rem; line-height: 1.5; }
+.issues-inventory { margin-top: 1.8rem; }
+.issues-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.7rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+.issues-section-head h3 { margin: 0.3rem 0 0; font: 500 1.3rem var(--font-serif); }
+.issues-section-head > span { color: var(--text-secondary); font: 0.63rem var(--font-mono); }
+.issues-filters { display: grid; grid-template-columns: 1fr; gap: 0.65rem; border-bottom: 1px solid var(--border); padding: 0.85rem 0; }
+.issues-filters label { display: grid; min-width: 0; gap: 0.3rem; color: var(--text-secondary); font-size: 0.61rem; }
+.issues-filters input, .issues-filters select { width: 100%; min-width: 0; border: 1px solid var(--border); background: var(--surface); padding: 0.52rem; color: var(--text-primary); font: 0.69rem var(--font-sans); }
+.issues-filters button { align-self: end; border: 1px solid var(--border-strong); background: var(--surface); padding: 0.52rem; color: var(--text-primary); cursor: pointer; font-size: 0.68rem; }
+.issues-layout { display: grid; gap: 1rem; }
+.issues-list { margin: 0; padding: 0; list-style: none; }
+.issues-list li { border-bottom: 1px solid var(--border); }
+.issues-list li button { display: flex; width: 100%; align-items: start; justify-content: space-between; gap: 0.6rem; border: 0; background: transparent; padding: 0.75rem 0.35rem; text-align: left; cursor: pointer; }
+.issues-list li button[aria-pressed="true"] { border-left: 2px solid var(--accent-warm); background: color-mix(in srgb, var(--accent-warm) 4%, transparent); padding-left: 0.6rem; }
+.issues-list-main { min-width: 0; }
+.issues-list-main strong, .issues-list-main small { display: block; overflow-wrap: anywhere; }
+.issues-list-main strong { color: var(--text-primary); font-size: 0.73rem; line-height: 1.5; }
+.issues-list-main small { margin-top: 0.15rem; color: var(--text-muted); font-size: 0.6rem; }
+.issues-list em { flex: none; padding-top: 0.1rem; color: var(--text-secondary); font-size: 0.61rem; font-style: normal; text-transform: capitalize; }
+.issues-list em[data-risk="critical"], .issues-list em[data-risk="high"] { color: var(--risk-high); }
+.issues-list em[data-risk="medium"] { color: var(--warning); }
+.issues-detail { min-width: 0; border: 1px solid var(--border); padding: 0.9rem; }
+.issues-detail-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.7rem; }
+.issues-detail-head h3 { margin: 0.3rem 0 0; font: 500 1.2rem/1.4 var(--font-serif); }
+.issues-detail-head span { display: block; margin-top: 0.3rem; color: var(--text-muted); font: 0.6rem var(--font-mono); }
+.issues-detail-head a { color: var(--accent-warm); font-size: 0.67rem; text-decoration: none; }
+.issues-detail dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin: 0; border-bottom: 1px solid var(--border); padding: 0.75rem 0; }
+.issues-detail dt { color: var(--text-muted); font-size: 0.56rem; text-transform: uppercase; }
+.issues-detail dd { overflow-wrap: anywhere; margin: 0.18rem 0 0; color: var(--text-secondary); font-size: 0.65rem; text-transform: capitalize; }
+.issues-detail dd[data-risk="critical"], .issues-detail dd[data-risk="high"] { color: var(--risk-high); }
+.issues-detail section { margin-top: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.65rem; }
+.issues-detail section h4 { margin: 0; font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.issues-detail section p, .issues-detail section li { color: var(--text-secondary); font-size: 0.67rem; line-height: 1.6; }
+.issues-detail section ul { padding-left: 1rem; }
+.issues-detail .issues-recommendation { border-left: 2px solid var(--warning); padding-left: 0.6rem; }
+.issues-no-lifecycle { margin: 0.9rem 0 0; border-top: 1px solid var(--border); padding-top: 0.65rem; color: var(--text-muted); font-size: 0.62rem; line-height: 1.6; }
+@media (min-width: 720px) { .issues-filters { grid-template-columns: minmax(12rem, 1.4fr) repeat(4, minmax(8rem, 1fr)) auto; align-items: end; } .issues-layout { grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.4fr); align-items: start; } .issues-list { max-height: 70vh; overflow-y: auto; } }

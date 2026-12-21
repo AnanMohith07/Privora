@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/authState";
 import { changePassword } from "../services/authApi";
+import "../styles/settings.css";
 
 export default function SettingsPage() {
   const { user, updateProfile, logout } = useAuth();
@@ -10,34 +12,56 @@ export default function SettingsPage() {
   const [email, setEmail] = useState(user?.email ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [visible, setVisible] = useState({ current: false, next: false, confirm: false });
   const [profileMessage, setProfileMessage] = useState("");
+  const [profileError, setProfileError] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
-  const [error, setError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setProfileMessage(""); setSavingProfile(true);
-    try { await updateProfile({ full_name: name.trim(), email: email.trim() }); setProfileMessage("Profile updated."); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update profile."); }
+    event.preventDefault(); setProfileError(""); setProfileMessage(""); setSavingProfile(true);
+    try { await updateProfile({ full_name: name.trim(), email: email.trim() }); setProfileMessage("Profile updated successfully."); }
+    catch (cause) { setProfileError(cause instanceof Error ? cause.message : "Could not update profile."); }
     finally { setSavingProfile(false); }
   }
 
   async function savePassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setPasswordMessage(""); setSavingPassword(true);
-    try { const result = await changePassword({ current_password: currentPassword, new_password: newPassword }); setPasswordMessage(result.message); setCurrentPassword(""); setNewPassword(""); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update password."); }
+    event.preventDefault(); setPasswordError(""); setPasswordMessage("");
+    if (newPassword !== confirmPassword) { setPasswordError("New password and confirmation do not match."); return; }
+    setSavingPassword(true);
+    try {
+      const result = await changePassword({ current_password: currentPassword, new_password: newPassword });
+      setPasswordMessage(result.message);
+      setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
+    } catch (cause) { setPasswordError(cause instanceof Error ? cause.message : "Could not update password."); }
     finally { setSavingPassword(false); }
   }
 
   async function signOut() { await logout(); navigate("/login", { replace: true }); }
-  const inputClass = "mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-white outline-none focus:border-blue-500";
+  function toggleVisibility(field: keyof typeof visible) { setVisible((current) => ({ ...current, [field]: !current[field] })); }
+  const inputClass = "settings-input";
+  const date = user?.created_at ? new Date(user.created_at) : null;
+  const memberSince = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "Unavailable";
 
-  return <div className="mx-auto max-w-3xl space-y-6 p-6 lg:p-8">
-    <div><h2 className="text-2xl font-semibold text-white">Settings</h2><p className="mt-2 text-sm text-slate-400">Manage your account profile and password.</p></div>
-    {error && <p role="alert" className="rounded-lg border border-red-900 bg-red-950/40 p-3 text-sm text-red-300">{error}</p>}
-    <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6"><h3 className="font-semibold text-white">Profile information</h3><form onSubmit={(event) => void saveProfile(event)} className="mt-5 space-y-4"><label className="block text-sm text-slate-300">Full name<input required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} className={inputClass} /></label><label className="block text-sm text-slate-300">Email<input required type="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></label><button disabled={savingProfile} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{savingProfile ? "Saving…" : "Save profile"}</button>{profileMessage && <p role="status" className="text-sm text-emerald-400">{profileMessage}</p>}</form></section>
-    <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6"><h3 className="font-semibold text-white">Change password</h3><form onSubmit={(event) => void savePassword(event)} className="mt-5 space-y-4"><label className="block text-sm text-slate-300">Current password<input required type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className={inputClass} /></label><label className="block text-sm text-slate-300">New password<input required minLength={8} maxLength={128} type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className={inputClass} /></label><button disabled={savingPassword} className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-200 disabled:opacity-50">{savingPassword ? "Updating…" : "Update password"}</button>{passwordMessage && <p role="status" className="text-sm text-emerald-400">{passwordMessage}</p>}</form></section>
-    <section className="rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6"><h3 className="font-semibold text-white">Account</h3><dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-slate-500">Account ID</dt><dd className="mt-1 break-all text-slate-300">{user?.id}</dd></div><div><dt className="text-slate-500">Member since</dt><dd className="mt-1 text-slate-300">{user?.created_at ? new Date(user.created_at).toLocaleDateString() : "N/A"}</dd></div><div><dt className="text-slate-500">Role</dt><dd className="mt-1 text-slate-300">{user?.role ?? "N/A"}</dd></div></dl><button onClick={() => void signOut()} className="mt-5 rounded-lg border border-red-900 px-4 py-2.5 text-sm text-red-300 hover:bg-red-950/40">Sign out</button></section>
-  </div>;
+  return <main className="settings-page mx-auto w-full max-w-[1120px] px-5 pb-12 pt-7 sm:px-8 sm:pt-9 lg:px-10">
+    <header className="settings-intro"><p className="settings-eyebrow">Account / Preferences</p><h2 className="settings-title">Profile &amp; settings.</h2><p className="settings-description">Manage your profile details and account security.</p></header>
+    <div className="settings-layout">
+      <div className="settings-main">
+        <section className="settings-section" aria-labelledby="profile-heading"><div className="settings-section-heading"><p className="settings-eyebrow">Personal details</p><h3 id="profile-heading">Profile information</h3><p>Update the name and email address associated with your account.</p></div>
+          <form onSubmit={(event) => void saveProfile(event)} className="settings-form"><label>Full name<input className={inputClass} required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" /></label><label>Email address<input className={inputClass} required type="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" /></label><div className="settings-form-footer"><button className="settings-primary" type="submit" disabled={savingProfile}>{savingProfile ? "Saving…" : "Save profile"}</button>{profileMessage && <p className="settings-success" role="status">{profileMessage}</p>}{profileError && <p className="settings-error" role="alert">{profileError}</p>}</div></form>
+        </section>
+        <section className="settings-section" aria-labelledby="security-heading"><div className="settings-section-heading"><p className="settings-eyebrow">Credentials</p><h3 id="security-heading">Password &amp; security</h3><p>Confirm your current password to set a new one.</p></div>
+          <form onSubmit={(event) => void savePassword(event)} className="settings-form"><PasswordField id="current-password" label="Current password" value={currentPassword} onChange={setCurrentPassword} visible={visible.current} onToggle={() => toggleVisibility("current")} autoComplete="current-password" /><PasswordField id="new-password" label="New password" value={newPassword} onChange={setNewPassword} visible={visible.next} onToggle={() => toggleVisibility("next")} autoComplete="new-password" minLength={8} /><PasswordField id="confirm-password" label="Confirm new password" value={confirmPassword} onChange={setConfirmPassword} visible={visible.confirm} onToggle={() => toggleVisibility("confirm")} autoComplete="new-password" minLength={8} /><div className="settings-form-footer"><button className="settings-primary" type="submit" disabled={savingPassword}>{savingPassword ? "Updating…" : "Update password"}</button>{passwordMessage && <p className="settings-success" role="status">{passwordMessage}</p>}{passwordError && <p className="settings-error" role="alert">{passwordError}</p>}</div></form>
+        </section>
+      </div>
+      <aside className="settings-aside"><section className="settings-account" aria-labelledby="account-heading"><p className="settings-eyebrow">Account record</p><h3 id="account-heading">Account information</h3><dl><div><dt>Account ID</dt><dd>{user?.id ?? "Unavailable"}</dd></div><div><dt>Role</dt><dd>{user?.role ?? "Unavailable"}</dd></div><div><dt>Member since</dt><dd>{memberSince}</dd></div></dl></section><section className="settings-signout"><div><p className="settings-eyebrow">Session</p><h3>Sign out</h3><p>End this session on this device.</p></div><button type="button" onClick={() => void signOut()}>Sign out</button></section></aside>
+    </div>
+  </main>;
+}
+
+function PasswordField({ id, label, value, onChange, visible, onToggle, autoComplete, minLength }: { id: string; label: string; value: string; onChange: (value: string) => void; visible: boolean; onToggle: () => void; autoComplete: string; minLength?: number }) {
+  return <label>{label}<span className="settings-password-control"><input id={id} className="settings-input" required type={visible ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} minLength={minLength} maxLength={128} /><button type="button" onClick={onToggle} aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`} aria-pressed={visible}>{visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button></span></label>;
 }

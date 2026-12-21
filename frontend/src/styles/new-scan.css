@@ -1,0 +1,221 @@
+.new-scan-page {
+  color: var(--text-primary);
+}
+
+.new-scan-eyebrow,
+.new-scan-section-kicker {
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.new-scan-title {
+  margin: 0.45rem 0 0;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.new-scan-description {
+  max-width: 43rem;
+  margin: 0.65rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.new-scan-section-kicker {
+  color: var(--text-muted);
+  font-size: 0.57rem;
+}
+
+.new-scan-section-title,
+.new-scan-context-title {
+  margin: 0.18rem 0 0;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.new-scan-field-label {
+  display: block;
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.new-scan-field-help {
+  margin: 0.24rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.new-scan-url-field {
+  min-height: 3rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.new-scan-url-field:focus-within {
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-warm) 16%, transparent);
+}
+
+.new-scan-url-field input {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+}
+
+.new-scan-checkbox {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent-warm);
+}
+
+.new-scan-framework-option {
+  border-color: var(--border);
+  background: var(--background);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.new-scan-framework-option:hover,
+.new-scan-framework-option.is-selected {
+  border-color: var(--accent-warm);
+}
+
+.new-scan-framework-option.is-selected {
+  background: color-mix(in srgb, var(--accent-warm) 5%, var(--background));
+}
+
+.new-scan-framework-option.is-disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.new-scan-framework-name {
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.new-scan-framework-jurisdiction {
+  color: var(--text-muted);
+  font-size: 0.59rem;
+  line-height: 1.4;
+}
+
+.new-scan-error {
+  border-color: var(--risk-high);
+  background: var(--risk-high-subtle);
+  color: var(--risk-high);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.new-scan-action-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  line-height: 1.5;
+}
+
+.new-scan-submit {
+  min-height: 2.7rem;
+  border: 1px solid var(--accent-warm);
+  background: var(--accent-warm);
+  color: var(--surface);
+  font-size: 0.76rem;
+}
+
+.new-scan-submit:hover:not(:disabled) {
+  border-color: var(--accent-warm-hover);
+  background: var(--accent-warm-hover);
+}
+
+.new-scan-submit:focus-visible,
+.new-scan-checkbox:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 2px;
+}
+
+.new-scan-context-title {
+  max-width: 16ch;
+  margin-top: 0.45rem;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.new-scan-context-copy {
+  max-width: 29rem;
+  margin: 0.65rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.new-scan-scope {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-scan-scope li {
+  display: grid;
+  grid-template-columns: 1.7rem minmax(0, 1fr);
+  gap: 0.55rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0;
+}
+
+.new-scan-scope li > span {
+  color: var(--accent-warm);
+  font-family: var(--font-mono);
+  font-size: 0.59rem;
+  line-height: 1.5;
+}
+
+.new-scan-scope strong,
+.new-scan-scope small {
+  display: block;
+}
+
+.new-scan-scope strong {
+  color: var(--text-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.new-scan-scope small {
+  margin-top: 0.2rem;
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  line-height: 1.5;
+}
+
+.new-scan-progress-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.new-scan-progress-status {
+  border-left: 2px solid var(--accent-warm);
+  padding-left: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}

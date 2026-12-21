@@ -1,31 +1,35 @@
-import { ArrowRight, FileSearch, ScanSearch, ShieldCheck, Cookie, Scale, FileText } from "lucide-react";
+import { useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Cookie, FileSearch, FileText, Menu, ScanSearch, Scale, ShieldCheck, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import BrandLogo from "../components/BrandLogo";
+import "../styles/landing.css";
 
-const features = [
-  [ScanSearch, "Website scanning", "Observe website metadata and network activity in a browser scan."],
-  [Cookie, "Cookie and tracker detection", "Review observed cookies and third-party domains with explainable classifications."],
-  [ShieldCheck, "Consent verification", "Compare isolated baseline, accept, and reject observations."],
-  [FileSearch, "Privacy policy analysis", "Identify privacy topics and disclosures in accessible policy text."],
-  [Scale, "Compliance assessment", "Review selected GDPR, CCPA/CPRA, and DPDP indicators with evidence."],
-  [FileText, "PDF reports", "Print or save a report of scan observations and assessment indicators."],
-] as const;
+const capabilities = [
+  { number: "01", title: "Cookies & browser signals", text: "Review cookies, observed attributes, and network activity collected during a website scan.", icon: Cookie },
+  { number: "02", title: "External domains", text: "See third-party domains and request types recorded during the assessment.", icon: ScanSearch },
+  { number: "03", title: "Consent observations", text: "Inspect detected interface controls and isolated baseline, accept, and reject experiments.", icon: ShieldCheck },
+  { number: "04", title: "Privacy policy", text: "Review accessible policy text, detected topics, and disclosure indicators from a saved scan.", icon: FileSearch },
+  { number: "05", title: "Regulatory indicators", text: "Explore evidence-backed rule assessments for supported privacy frameworks.", icon: Scale },
+  { number: "06", title: "Review & reporting", text: "Open assessment findings, recommendations, scan history, and printable PDF reports.", icon: FileText },
+];
+
+const frameworks = [
+  { mark: "EU", title: "GDPR", text: "General Data Protection Regulation" },
+  { mark: "CA", title: "CCPA / CPRA", text: "California privacy legislation" },
+  { mark: "IN", title: "DPDP Act", text: "India’s Digital Personal Data Protection Act" },
+];
 
 export default function Landing() {
-  return <div className="min-h-screen bg-slate-950 text-white">
-    <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-      <Link to="/" className="flex items-center gap-2 text-xl font-bold"><ShieldCheck className="text-blue-400" />Privora</Link>
-      <nav className="flex items-center gap-3"><Link to="/login" className="rounded-lg px-4 py-2 text-sm text-slate-300 hover:text-white">Sign In</Link><Link to="/register" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium hover:bg-blue-500">Register</Link></nav>
-    </header>
+  const [menuOpen, setMenuOpen] = useState(false);
+  return <div className="landing-page">
+    <header className="landing-header"><div className="landing-header-inner"><Link to="/" className="landing-brand" aria-label="Privora home"><BrandLogo className="privora-logo--landing" /></Link><nav className={`landing-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation"><a href="#examinations" onClick={() => setMenuOpen(false)}>What we examine</a><a href="#frameworks" onClick={() => setMenuOpen(false)}>Frameworks</a><Link to="/login">Sign in</Link><Link to="/register" className="landing-nav-cta">Get started <ArrowUpRight size={14} aria-hidden="true" /></Link></nav><button type="button" className="landing-menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div></header>
     <main>
-      <section className="mx-auto max-w-7xl px-6 py-20 text-center md:py-28">
-        <p className="mb-5 text-sm font-semibold uppercase tracking-[.2em] text-blue-300">Website privacy assessment</p>
-        <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">Understand Your Website&apos;s Privacy Compliance.</h1>
-        <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-slate-400">Identify observable privacy risks and review evidence against GDPR, CCPA/CPRA, and India&apos;s DPDP Act. Privora provides technical indicators for human review, not legal advice or certification.</p>
-        <div className="mt-9 flex flex-wrap justify-center gap-4"><Link to="/register" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold hover:bg-blue-500">Get Started <ArrowRight size={18} /></Link><Link to="/login" className="rounded-lg border border-slate-700 px-6 py-3 font-semibold text-slate-200 hover:bg-slate-900">Sign In</Link></div>
-      </section>
-      <section className="mx-auto max-w-7xl px-6 pb-20"><h2 className="text-center text-3xl font-bold">Privacy insights from observable evidence</h2><p className="mx-auto mt-3 max-w-2xl text-center text-slate-400">Scan a website and explore its browser observations and explainable assessment indicators.</p><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{features.map(([Icon, title, description]) => <article key={title} className="rounded-xl border border-slate-800 bg-slate-900/70 p-6"><Icon className="text-blue-400" size={24} /><h3 className="mt-4 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-400">{description}</p></article>)}</div></section>
-      <section className="border-y border-slate-800 bg-slate-900/40 px-6 py-14"><h2 className="text-center text-2xl font-bold">Review indicators across regulations</h2><div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-3">{["GDPR", "CCPA / CPRA", "India DPDP Act"].map((law) => <span key={law} className="rounded-full border border-slate-700 px-5 py-2 text-sm text-slate-200">{law}</span>)}</div></section>
+      <section className="landing-hero"><div className="landing-hero-copy"><p className="landing-eyebrow"><span />Website privacy assessment</p><h1>Make the invisible <em>inspectable.</em></h1><p className="landing-hero-lede">Privora helps website owners examine observable privacy signals and review them alongside regulatory indicators.</p><p className="landing-hero-detail">A browser-based assessment brings cookies, external requests, consent interfaces, policy disclosures, and rule findings into one place for informed human review.</p><div className="landing-hero-actions"><Link to="/register" className="landing-button">Begin an assessment <ArrowRight size={16} aria-hidden="true" /></Link><a href="#examinations" className="landing-text-link">Explore the platform <ArrowDown size={15} aria-hidden="true" /></a></div></div><aside className="landing-hero-aside" aria-label="Assessment scope"><p className="landing-aside-label">Assessment scope</p><div className="landing-aside-rule"><span className="landing-aside-index">A</span><div><strong>Observed behavior</strong><small>Browser signals collected during a scan</small></div></div><div className="landing-aside-rule"><span className="landing-aside-index">B</span><div><strong>Regulatory indicators</strong><small>Selected rules and available evidence</small></div></div><div className="landing-aside-rule"><span className="landing-aside-index">C</span><div><strong>Human review</strong><small>Context for further investigation</small></div></div><p className="landing-aside-footnote">Automated observations are indicators, not legal conclusions.</p></aside><div className="landing-hero-index" aria-hidden="true">PR / 01</div></section>
+      <section id="examinations" className="landing-examinations"><header className="landing-section-intro"><p className="landing-eyebrow">What Privora examines</p><h2>Privacy signals,<br /><em>in context.</em></h2><p>Each assessment combines browser observations with available policy and regulatory analysis. Findings retain their evidence and scan context.</p></header><div className="landing-capabilities">{capabilities.map(({ number, title, text, icon: Icon }) => <article key={number} className="landing-capability"><span className="landing-capability-number">{number}</span><Icon size={17} aria-hidden="true" /><div><h3>{title}</h3><p>{text}</p></div><ArrowUpRight className="landing-capability-arrow" size={15} aria-hidden="true" /></article>)}</div></section>
+      <section id="frameworks" className="landing-frameworks"><div className="landing-framework-heading"><p className="landing-eyebrow">Regulatory reference</p><h2>Three frameworks.<br /><em>Evidence for review.</em></h2><p>Privora evaluates selected indicators against the frameworks represented in its assessment rules and indexed regulatory sources.</p></div><div className="landing-framework-list">{frameworks.map((item) => <article key={item.title}><span className="landing-framework-mark">{item.mark}</span><div><h3>{item.title}</h3><p>{item.text}</p></div><ArrowUpRight size={15} aria-hidden="true" /></article>)}</div></section>
+      <section className="landing-process"><header><p className="landing-eyebrow">A measured workflow</p><h2>From URL to<br /><em>informed review.</em></h2></header><ol>{[{ n: "01", title: "Submit a website", text: "Choose a URL and the regulatory frameworks for an assessment." }, { n: "02", title: "Observe the site", text: "Privora records browser-visible cookies, network domains, policy links, and consent interface signals." }, { n: "03", title: "Review the assessment", text: "Inspect policy indicators and rule findings with collected evidence and stated limitations." }, { n: "04", title: "Continue the review", text: "Explore suggested actions, compare saved scans, and prepare a printable report." }].map((step) => <li key={step.n}><span>{step.n}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol></section>
+      <section className="landing-closing"><p className="landing-eyebrow">Start with what can be observed</p><h2>See your website<br /><em>with fresh evidence.</em></h2><p>Run a scan to review the signals and regulatory indicators available for your website.</p><Link to="/register" className="landing-button">Get started <ArrowRight size={16} aria-hidden="true" /></Link></section>
     </main>
-    <footer className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-6 py-8 text-xs text-slate-500"><span>Privora · Website privacy assessment</span><span>Automated indicators do not certify legal compliance.</span></footer>
+    <footer className="landing-footer"><Link to="/" className="landing-brand" aria-label="Privora home"><BrandLogo className="privora-logo--landing-footer" /></Link><p>Automated assessment indicators and guidance only. Privora does not provide legal advice, legal certification, or a guarantee of compliance.</p><span className="landing-footer-meta">PRIVACY ASSESSMENT · REGULATORY INTELLIGENCE</span></footer>
   </div>;
 }
